@@ -1,0 +1,37 @@
+:root{--paper:#FBFAF7;--ink:#151413;--soft:#55524E;--red:#FF4A1C;--redtext:#C8360F;--grey:#D6D3CE;--night:#151413}
+body{font-family:'Instrument Sans',Arial,sans-serif;color:var(--ink)}
+section{background:var(--paper);padding:128px;box-sizing:border-box;display:flex;flex-direction:column;counter-increment:page}
+section.dark{background:var(--night);color:#F3EFE8}
+h1,h2{font-family:'Sofia Sans Condensed',Arial,sans-serif;font-weight:800;line-height:.95;letter-spacing:-1px;margin:0}
+h1{font-size:150px}
+h2{font-size:88px;color:var(--ink)}
+section.dark h2{color:#F3EFE8}
+h3{font-family:'Instrument Sans',Arial,sans-serif;font-size:32px;font-weight:600;margin:0}
+p{font-size:32px;line-height:1.3;margin:0}
+.kicker{font-size:28px;font-weight:600;color:var(--redtext)}
+section.dark .kicker{color:var(--red)}
+.sub{font-size:36px;color:var(--soft)}
+section.dark .sub{color:#BDB6AC}
+.num{font-family:'Sofia Sans Condensed',Arial,sans-serif;font-weight:800;font-size:200px;line-height:.85;color:var(--red)}
+.mid{font-family:'Sofia Sans Condensed',Arial,sans-serif;font-weight:800;font-size:96px;line-height:.9;color:var(--ink)}
+section.dark .mid{color:#F3EFE8}
+.lab{font-size:26px;color:var(--soft);line-height:1.25}
+section.dark .lab{color:#BDB6AC}
+.foot{position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:var(--soft)}
+.dial{position:absolute}
+.row{display:flex;gap:48px}
+.rise{animation:rise 600ms ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.fadein{animation:fadein 900ms ease-out both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.barrow{display:grid;grid-template-columns:330px 1fr 150px;align-items:center;gap:24px}
+.barrow p{font-size:28px}
+.track{height:34px;background:#EEEBE6;position:relative}
+.fill{height:34px;background:var(--grey)}
+.fill.hot{background:var(--red)}
+.panel{background:#FFFFFF;border-radius:20px}
+.hm{padding:30px 0;text-align:center;font-weight:600;font-size:30px;color:#151413}
+.dots{display:flex;gap:14px;align-items:center}
+.dot{width:36px;height:36px;background:#FF4A1C}
+.pill{position:absolute;width:230px;box-sizing:border-box;background:#FBFAF7;border:3px solid #151413;border-radius:48px;padding:14px 0;text-align:center;font-size:30px;font-weight:600;color:#151413}
+.val{font-size:30px;font-weight:600;text-align:right}
