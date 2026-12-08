@@ -24,4 +24,4 @@
 
 ## Slide 7
 
-(20 s) Our framework closes the loop: observe time, errors and gaze; understand the reported mood and the user’s own choice; select a layout; render it only at a task boundary, keeping their place and an undo; then evaluate and update. The next study compares fixed menus, user choice and adaptive switching under one protocol.
+(20 s) Our framework closes the loop. We observe time, errors and gaze, and understand the reported mood and the user’s own choice. Both feed the selection of a layout. We render it only at a task boundary, keeping their place and an undo, then evaluate, and that updates the next selection. The next study compares fixed menus, user choice and adaptive switching under one protocol.
