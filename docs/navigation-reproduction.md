@@ -14,7 +14,7 @@ Supply 0 for a named prompt or 1 for a clue, then happiness, frustration, confus
 
 ## Reproduce the analysis privately
 
-The December 11 snapshot covers dedicated invitations from December 8–9, 2026 PKT. Retain one reviewed session per participant. Match the private invitation register to sessions, use the latest completed submission, otherwise the most progressed attempt, and use the latest for ties. Exclude development, shared links, earlier protocols, synthetic rows and practice. Include partial scored sessions. Resolve identity privately before running the scripts. The export alone cannot establish identity.
+Use the dedicated invitation cohort from the verified v7 snapshot. Retain one reviewed session per participant. Match the private invitation register to sessions, use the latest completed submission, otherwise the most progressed attempt, and use the latest for ties. Exclude development, shared links, earlier protocols, synthetic rows and practice. Include partial scored sessions. Resolve identity privately before running the scripts. The export alone cannot establish identity.
 
 In a private directory outside Git, supply events.csv, checkins.csv, trials.csv, gaze_samples.csv, questionnaires.csv and demographics.csv from the same export and eligible.csv with columns session_id,person. Use a distinct pseudonym for each approved person. For identical bootstrap draws use zero-based integers in ascending session-ID order. Do not publish this mapping or the resulting screened.csv. Run without Python optimization so input checks remain active.
 
@@ -32,5 +32,5 @@ The model file contains counts, out-of-fold metrics, feature order, scaling para
 - Restored the requested title and author contacts. Retained the faculty advisor and six named layouts. Reviewed protocol history at 938eec4, 8473575, ed7fe26, 375421c, 8a807e9 and 388de08.
 - Recomputed demographics, 222 searches, 74 blocks, 17 questionnaire sets and the 24 scenario-by-menu cells. Sessions were grouped for 10,000 bootstrap replicates. Holm adjustment covers six paired sign tests.
 - Used the stored gaze validity flags and trial viewport dimensions. Reported full coverage and a finalized-only comparison. The single-point search counts toward coverage only.
-- Evaluated fixed, task, menu, additive emotion, interaction and nearest-neighbor specifications. All errors are pooled held-out predictions. Reported success and time separately.
-- The live dashboard could not be refreshed. The analysis applies only to the verified export. This convenience sample includes people familiar with development and lacks demographic diversity. External validation remains outstanding.
+- Evaluated constant, task, menu, shared emotion, interaction, nearest-neighbor, Gaussian kernel and bagged tree models. Table V averages 20 shuffled five-fold participant partitions. The JSON also contains between-partition standard deviations and all 19-fold results. AUC compares positive and negative cases within test folds, weighting by pair count. Reported success and time separately.
+- The live dashboard could not be refreshed. The analysis applies only to the verified export. The sample comprises 19 men aged 18–24. External validation remains outstanding.
