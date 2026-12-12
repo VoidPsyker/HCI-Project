@@ -1,0 +1,237 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\begin{document}
+\title{Toward Emotion-Contingent Structural Navigation: A Multi-Protocol Study of Six E-Commerce Menus.}
+\author{\IEEEauthorblockN{Ibad-ur-rehman Khan, Abdullah Khan Sherwani, and Anas Tabba}
+\IEEEauthorblockA{BS Computer Science, Faculty Advisor: Prof. Afshan Eijaz\\
+Institute of Business Administration, Karachi, Pakistan\\
+i.khan.29015@khi.iba.edu.pk \quad a.sherwani.27880@khi.iba.edu.pk \quad m.tabba.28998@khi.iba.edu.pk}}
+\maketitle
+\begin{abstract}A shopper who knows a product name can follow a label. A shopper who remembers only a feature has to infer where to look. We asked whether a shopper's emotional state also helps identify a suitable menu. Nineteen participants attempted 222 searches in a simulated watch store with six layouts. They found 201 targets (90.5\%). Successful searches took a median of 9.04 s with a named target and 11.04 s with a clue. The horizontal bar was fastest by median time, but the mega menu received the most preference votes. Webcam tracking yielded valid coordinates for 121 searches. We trained models to rank layouts from pre-search ratings and task type. With entire participants held out, adding menu-specific emotion effects increased Brier loss from 0.0931 to 0.1204 and time error from 5.55 to 5.89 s. The data support a distinction between speed and preference, but provide little evidence that changing layouts in response to emotion would help new shoppers.\end{abstract}
+\begin{IEEEkeywords}Adaptive navigation, affective computing, e-commerce, eye tracking, menu design, usability.\end{IEEEkeywords}
+\section{Introduction}
+Consider two requests for a watch. ``Field Standard casual watch, Khaki Canvas'' gives the shopper a collection name to match. ``Casual watch for the weekend, moss green dial'' leaves the shopper to infer a collection from its purpose. A menu that exposes many products at once may help the second shopper inspect alternatives. The same display may cost the first shopper time if it obscures a familiar route.
+
+A second decision arises when the interface can change. If a shopper reports frustration, should the store offer a different layout? Frustration may predict a difficult search across every layout. That association alone gives the system no reason to favor one menu over another.
+
+We studied these decisions in Meridian Timepieces, a simulated watch store. The merchandise stayed constant while the route through the catalogue changed. Each search used a fixed interface. This let us examine variation across layouts before asking participants to accept the disruption of a live switch.
+
+The distinction is practical. A store can shorten a route by exposing more products at once, but the shopper must then scan more labels. Measuring only the number of clicks would reward that change even if it slowed the search. Measuring only time would miss shoppers who gave up.
+
+We address three questions. First, do completion, successful search time and preference point to the same menu? Second, how do outcomes vary with the information in a prompt and the scenario preceding a search? Third, do ratings collected before a block improve predictions for a shopper whose previous searches are unavailable?
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\linewidth]{navigation-fig1.pdf}
+\caption{The six Meridian Timepieces layouts at different stages of a search. The catalogue and products stayed fixed.}
+\end{figure*}
+\section{Related Work}
+Menu structure influences both the number of selections needed to reach a product and the amount of information visible at each choice. Leuthold et al. examined how web menu design and task complexity relate to performance, preference and gaze~\cite{ref1}. We retain those outcomes separately. A shorter path can require more reading at each step, and users may prefer a layout for reasons that a stopwatch cannot capture.
+
+Findlater and McGrenere distinguished static menus, system-driven adaptation and user-controlled customization~\cite{ref2}. Our comparison concerns structural alternatives. A change from a sidebar to a grid moves the starting point and alters the route back to a previous choice. Predicting the benefit of such a change requires evidence that its advantage outweighs the cost of reorientation.
+
+Affect also needs a precise definition. Russell's account distinguishes pleasantness from activation~\cite{ref3}. Two shoppers who report the same level of arousal may differ in enjoyment or frustration. We recorded valence and arousal alongside separate ratings of happiness, frustration, confusion and boredom. The model used the four ratings together so that a participant could report more than one feeling.
+
+An emotion-sensitive recommendation also needs a fair baseline. A system that knows whether the target is named may already predict much of the variation a designer hopes to capture from a user's mood. We compare increasingly detailed predictors on the same held-out searches so that a difference in the test sample cannot explain the result.
+
+We compare these ratings with the assigned activities before using them for prediction. This ordering separates three observations that might otherwise be conflated. A participant can complete a frustrating activity, report little frustration and still find the next product difficult to locate.
+
+\section{Interfaces and Protocol Development}
+\subsection{Six routes through one catalogue}
+Figure 1 shows how the same product hierarchy appeared in each layout. The horizontal bar opened above the catalogue. The vertical sidebar kept the first choices along the left edge. The mega menu exposed products grouped under collection headings. Fractal tiles repeated the same arrangement at successive levels. The icon grid presented choices in rows, and the radial lattice placed them around a central point.
+
+A shopper looking for a known watch could open a department and select the product directly in the mega menu. The five other menus required a collection selection in between. This difference matters when interpreting click totals. A direct route through three selections can be just as accurate as one through two.
+
+Recovery also varied. A shopper could revisit a category through a visible navigation control or use an explicit back action. The logger counted the latter as a backtrack. Its frequency therefore reflects both the available controls and the choices made by the shopper.
+
+For this reason we report the number of searches with at least one backtrack, so a long series of reversals in one trial cannot dominate the comparison.
+
+\subsection{Preliminary experiments}
+Successive pilot protocols addressed three practical problems. In v4, some prompts relied on attributes shoppers could see only after opening a product. The team revised the targets to give participants more useful clues. V5 paired all six menus with each of four scenarios, giving 24 searches per person. The longer sessions and difficulty locating some products prompted a shorter design.
+
+V6 returned to 12 scored searches, refined the mix of named and indirect prompts and distributed menu--scenario combinations across sessions. V7 retained the 12-search schedule, reduced practice from six searches to three and shortened neutral resets from 15 to 7 s. The frustration activity included five difficult searches. The pilots informed the design only. All statistical estimates and model fits use v7.
+
+\subsection{Recruitment and sample}
+Dedicated study invitations produced 19 participants with scored searches on 8--9 December 2026. All identified as men aged 18--24. Seventeen reported undergraduate education and two reported secondary education. Thirteen rarely shopped online, four never did and two shopped monthly.
+
+Eighteen participants attempted all 12 tasks. One contributed six. Seventeen completed the final questionnaires. We retained observed trials and used the available respondent count for each instrument.
+
+\section{Experimental Method}
+\subsection{Procedure and order}
+After consent and baseline ratings, participants completed three practice searches. Each of four blocks then presented an activity, collected self-reports and assigned three different menus to three searches. Participants rated their experience again before a seven-second neutral reset. A complete session included nine rating occasions.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{navigation-fig2.pdf}
+\caption{One block of the v7 experiment. Only the first rating in each block entered the model.}
+\end{figure}
+The application selected a least-used eligible sequence from six menu orders crossed with four scenario orders. Confusion preceded frustration in every sequence. A full session exposed each participant to each menu twice and covered 12 of the 24 possible pairings of layout and scenario. The entire sample contributed 74 observed blocks.
+
+Participants navigated without text search. Each scored trial allowed 60 s. The first two examples in Section I illustrate the two prompt types. Every block contained two named targets and one clue-based target. A full session used 12 different collections. A participant could give up before the deadline.
+
+\subsection{Scenarios and ratings}
+The happiness activity combined a puppy video with a favorable shopping scenario. The frustration activity asked participants to complete difficult timed searches. The confusion activity involved looking for an unavailable watch. In the boredom activity, participants repeatedly confirmed a strap price.
+
+These labels describe the activities the designers assigned. Participants independently rated all four feelings from 1 to 7. They also rated valence and arousal on nine-point scales, fatigue on a seven-point scale and distress from 0 to 10. We retained the full range of reported emotions and included every observed block regardless of which feeling received the highest rating.
+
+For prediction, we used the rating immediately after the activity and before the first scored search. The three searches in a block share this observation. A check against server timestamps verified that every input rating preceded its corresponding trial.
+
+\subsection{Outcomes and questionnaires}
+Completion was the fraction of attempted searches that ended with the correct product. A timeout or voluntary stop counted as an unsuccessful search. We measured speed as median elapsed time among successful searches. This avoids assigning an invented completion time to unfinished tasks, though a menu with many failures could look fast on its remaining successes.
+
+Participants answered the ten System Usability Scale (SUS) items once at the end~\cite{ref4}. We subtracted one from odd responses and subtracted even responses from five, then multiplied the sum by 2.5. The unweighted NASA Task Load Index (NASA-TLX) averaged six workload ratings~\cite{ref5}. The application reversed the success slider before storage, so larger stored values already indicated worse performance. A separate question asked which menu participants preferred.
+
+\subsection{Webcam observations}
+WebGazer estimated screen coordinates through the browser~\cite{ref6}. We used the recorded validity flag, retained valid samples from open recording sessions and repeated the analysis with finalized recordings alone. We divided each coordinate by the corresponding trial viewport dimension. Within a search we computed the population standard deviation of each axis, then took the median across searches. Spread requires at least two coordinates to describe movement. A single point still counts toward coverage.
+
+\subsection{Estimation and uncertainty}
+We resampled the 19 participants with replacement 10,000 times, retaining all of each selected person's trials together. Each replicate recomputed pooled success rates and successful-time medians. We used the 2.5th and 97.5th percentiles for 95\% confidence intervals (CIs). For contrasts we subtracted the two estimates within each replicate, preserving the pairing of observations.
+
+We report exploratory, pointwise intervals. The horizontal bar serves as a familiar reference layout. Comparisons across five alternatives are descriptive and do not establish a family-wise ranking. The analysis weights searches equally, so the partial session contributes fewer observations. This choice estimates performance across recorded attempts.
+
+We also asked whether the direction of a time difference was consistent across people. For each comparison we calculated each person's median successful time on both sides. We used a two-sided exact sign test on nonzero paired differences and applied Holm's correction across five menu comparisons and the clue--name comparison. This test gives each person one vote regardless of the number of searches. Participants without a success on both sides cannot contribute a pair.
+
+\section{Results}
+\subsection{Completion, speed and recovery}
+Participants found 201 of 222 targets (90.5\%, 95\% CI 78.7--97.4\%). They stopped voluntarily on 18 searches and reached the time limit on three. The median successful time was 9.52 s (95\% CI 8.46--10.83). Each layout appeared in exactly 37 scored searches.
+
+\begin{table}[!ht]\centering\caption{Performance by layout. Times include successes only.}\footnotesize\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lrrr}\toprule
+Menu & Found & Rate \% [95\% CI] & Seconds [95\% CI] \\\midrule
+Horizontal bar & 34 & 91.9 [77.8--100] & 8.33 [7.02--9.20] \\
+Vertical sidebar & 34 & 91.9 [78.9--100] & 11.95 [9.90--14.78] \\
+Mega menu & 34 & 91.9 [78.9--100] & 11.78 [8.27--14.67] \\
+Fractal tiles & 33 & 89.2 [75.7--100] & 8.42 [6.55--9.45] \\
+Icon grid & 32 & 86.5 [72.2--97.4] & 10.13 [7.60--15.52] \\
+Radial lattice & 34 & 91.9 [78.9--100] & 9.70 [7.76--11.04] \\
+\bottomrule\end{tabular}}\end{table}
+Four layouts tied at 34 successes. Their median times differed by as much as 3.63 s. Relative to the horizontal bar, the sidebar took 3.63 s longer (CI 1.70--6.64) and the mega menu 3.45 s longer (0.26--6.95). The difference for fractal tiles was 0.09 s ($-$1.66 to 1.55). The corresponding contrasts for the icon grid and radial lattice were 1.80 s ($-$0.73 to 6.95) and 1.38 s ($-$0.55 to 3.16).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{navigation-fig3.pdf}
+\caption{Differences in median seconds with 95\% CIs. The first five comparisons use the horizontal bar as reference.}
+\end{figure}
+The mega menu required 95 logged clicks across its 37 trials, compared with 137 for the horizontal bar. Both recorded backtracking in just two searches. The icon grid recorded backtracking in 15 searches, the radial lattice in 11, fractal tiles in seven and the sidebar in six. These counts describe use of the controls, including repeated attempts to recover from a choice.
+
+\subsection{Named targets and clues}
+Participants found 138 of 148 named targets (93.2\%) and 63 of 74 clue-based targets (85.1\%). The clue-minus-name difference was $-$8.1 percentage points (CI $-$14.2 to $-$2.6). Median time rose from 9.04 s (7.76--10.19) to 11.04 s (8.87--13.89), a difference of 2.00 s (0.12--4.36). The two sets used different products, so this comparison combines prompt wording with target difficulty.
+
+\subsection{Assigned scenarios and reported feelings}
+Table II gives the mean pre-search ratings. The happiness and boredom activities each produced the highest average rating for their intended feeling across the four scenarios. Confusion was rated most strongly after the frustration activity. The difference between a scenario label and a reported experience matters when designing an adaptive interface.
+
+\begin{table}[!ht]\centering\caption{Mean ratings after each activity (1--7)}\footnotesize\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Activity & Blocks & Happy & Frustrated & Confused & Bored \\\midrule
+Happiness & 19 & 3.32 & 2.47 & 2.42 & 2.68 \\
+Frustration & 18 & 3.00 & 3.17 & 3.28 & 2.94 \\
+Confusion & 19 & 3.26 & 2.84 & 2.95 & 2.74 \\
+Boredom & 18 & 2.83 & 2.89 & 2.78 & 3.17 \\
+\bottomrule\end{tabular}}\end{table}
+\begin{table}[!ht]\centering\caption{Targets found / attempted by assigned scenario}\footnotesize\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}\toprule
+Menu & Happiness & Frustration & Confusion & Boredom \\\midrule
+Horizontal bar & 8/8 & 9/9 & 8/10 & 9/10 \\
+Vertical sidebar & 8/9 & 8/9 & 9/9 & 9/10 \\
+Mega menu & 8/9 & 8/9 & 8/9 & 10/10 \\
+Fractal tiles & 10/11 & 8/9 & 8/9 & 7/8 \\
+Icon grid & 9/10 & 8/9 & 8/10 & 7/8 \\
+Radial lattice & 10/10 & 9/9 & 8/10 & 7/8 \\
+\bottomrule\end{tabular}}\end{table}
+The radial lattice yielded 10/10 successes after the happiness activity and 8/10 after confusion. The vertical sidebar yielded 9/9 after confusion. Cells contain only eight to eleven searches. One additional miss would move a cell by roughly 9--13 percentage points. These counts cannot establish which layout a person feeling confused should receive.
+
+\subsection{Usability, workload and preference}
+Among 17 respondents, mean SUS was 61.18 out of 100 (SD 13.87, median 62.50). Mean raw NASA-TLX was 50.93 out of 100 (SD 17.37, median 50.83). These scores describe the experience of using several menus in one session. They cannot be attributed to individual layouts.
+
+Seven respondents preferred the mega menu, four the icon grid, two the radial lattice and one each the sidebar and fractal tiles. Two selected no preference. No respondent chose the horizontal bar, despite its shortest observed median. The most popular layout therefore differed from the fastest one.
+
+\subsection{Paired comparisons}
+Thirteen of 17 participants with paired times were slower on the sidebar than on the horizontal bar. The unadjusted sign test gave p = 0.049 and the Holm-adjusted value was 0.294. Thirteen of 18 took longer on clues (adjusted p = 0.481). None of the six adjusted tests reached 0.05. The pooled time differences indicate the size of observed contrasts, but their direction varied among shoppers.
+
+\section{Gaze Coverage and Spatial Spread}
+Fifteen participants contributed 52,097 webcam samples across 156 searches. Of these, 32,450 samples (62.3\%) had valid coordinates. The tracker returned no prediction for 11,059 samples and placed 8,588 outside the viewport. Thirteen participants contributed at least one valid point across 121 searches, or 54.5\% of all attempts.
+
+\begin{table}[!ht]\centering\caption{Gaze coverage and median within-search spread}\footnotesize\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Menu & Logged & Valid & Points & X \% & Y \% \\\midrule
+Horizontal bar & 27 & 20 & 4,572 & 15.9 & 16.0 \\
+Vertical sidebar & 27 & 20 & 5,180 & 17.1 & 15.0 \\
+Mega menu & 26 & 20 & 6,853 & 19.9 & 15.8 \\
+Fractal tiles & 25 & 19 & 3,451 & 15.4 & 14.1 \\
+Icon grid & 25 & 20 & 8,333 & 18.4 & 15.6 \\
+Radial lattice & 26 & 22 & 4,061 & 14.2 & 13.6 \\
+\bottomrule\end{tabular}}\end{table}
+Logged and valid columns count searches. Points are valid coordinates. X and Y are percentages of viewport width and height. One sidebar search had a single valid point, leaving 120 searches for spatial analysis.
+
+Across the 120 searches, median horizontal spread was 17.25\% of viewport width and vertical spread was 15.0\% of height. The mega menu showed the widest horizontal spread and the radial lattice the narrowest. This pattern is consistent with a broad panel of product groups and a compact central display. Tracking error, head movement and the particular products displayed could also account for part of the difference.
+
+Restricting the calculation to finalized recordings left 31,620 valid samples in 111 searches from ten participants. Median spreads were 17.4\% horizontally and 15.1\% vertically. The similar medians conceal a reduction in the number of participants represented.
+
+Of the 66 searches without samples, 24 followed declined gaze consent, 18 recorded a viewport change and 12 recorded an unavailable camera. Twelve had no recorded explanation. A further 35 searches contained samples but no valid coordinates. The proportion of valid samples also varied within the recorded searches. Its median was 76.4\% when each recorded search counted equally. That value exceeds the pooled fraction of 62.3\%, which weights long recordings more heavily. A longer stream of coordinates need not represent more usable viewing time.
+
+These gaps limit comparisons between layouts. We cannot infer that a user read a specific label or experienced confusion from the position of a webcam estimate.
+
+Even a stable spread estimate can mask a systematic calibration offset. The analysis measures variation around the center of a person's own recorded points and does not require that their center coincide with an interface element. We therefore report spatial dispersion without assigning fixations to individual controls.
+
+\section{Predicting Navigation Outcomes}
+\subsection{Decision and information available}
+The proposed assistant receives a task type and four self-reported ratings before a search. It scores each of the six layouts for the probability of finding the target and for time conditional on finding it. The prototype orders layouts by predicted success and breaks exact ties with shorter predicted time. It exposes both estimates so a reviewer can inspect the tradeoff without choosing an arbitrary conversion from seconds to failures.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{navigation-fig4.pdf}
+\caption{Inference for a new shopper. Each candidate receives two estimates before any search behavior is observed.}
+\end{figure}
+The task-type indicator distinguishes a named target from an indirect clue. We did not use final questionnaires, gaze traces, clicks or later ratings as predictors. Those observations arise after the decision or are unavailable for some users. We also excluded personal identifiers from the feature set.
+
+\subsection{Models and baselines}
+We fitted logistic regression for success and ridge regression for log seconds among successes. Exponentiation gives a conditional geometric mean. Both fits used a unit L2 penalty with an unpenalized intercept. We standardized the four ratings using each training fold alone. Task type and menu were represented by binary indicators.
+
+A constant baseline predicted the training success rate and median successful time. We then fitted task alone, followed by menu, task and their interaction. A fourth specification added the four ratings with shared coefficients across menus. The full model added products of each menu indicator with each rating. These terms let the recommendation change with emotion.
+
+For a nonlinear comparison, we looked up training observations from the same menu by standardized Euclidean distance in task type and ratings. We took the ceiling of the square root of the available training count as the neighborhood size, including distance ties. The estimates were the local success fraction and the median among nearby successful searches, with neighbors selected separately for each outcome.
+
+For example, with a clue and all four ratings set to 3, the fitted prototype puts the horizontal bar first (0.922 success probability, 10.74 s) and the sidebar second (0.920, 14.58 s). This illustrative input shows how close two scores can be. The estimates are model outputs, with no guarantee that the first choice is better.
+
+\subsection{Evaluation on unseen participants}
+We held out one participant at a time, fitting all preprocessing and coefficients on the other 18~\cite{ref7}. Each of 19 folds kept the held-out person's blocks and repeated ratings together. We pooled predictions across all 222 attempts for Brier loss, the mean squared error of success probabilities. For the 201 successes we computed mean absolute error (MAE) in seconds. Lower values favor a model on both measures.
+
+\begin{table}[!ht]\centering\caption{Leave-one-participant-out prediction errors}\footnotesize\setlength{\tabcolsep}{3pt}\resizebox{\linewidth}{!}{\begin{tabular}{lrr}\toprule
+Predictors or estimator & Brier loss & Time MAE (s) \\\midrule
+Constant & 0.0915 & 5.53 \\
+Task type & 0.0904 & 5.54 \\
+Menu and task & 0.0931 & 5.55 \\
+Shared emotion effects & 0.1115 & 5.43 \\
+Menu-specific emotion effects & 0.1204 & 5.89 \\
+Same-menu neighbors & 0.0980 & 5.63 \\
+\bottomrule\end{tabular}}\end{table}
+Task type alone had the lowest Brier loss. Shared emotion effects yielded the lowest time error, about 0.12 s below the menu-and-task fit. A shared effect scales the predicted time of every menu by the same factor. It cannot reverse their order. The model that could change that order increased Brier loss by 0.0273 and time error by 0.33 s relative to the menu-and-task model, using unrounded estimates.
+
+\subsection{What the prototype recommends}
+For a given set of ratings, the saved model returns six rows, one per layout. A reviewer can compare two profiles by changing only one rating while keeping the task fixed. This is a way to inspect how the fitted functions behave. There is no observed best-menu label for any one search, so the rank order is a hypothesis for testing. We retained the interaction model as a research prototype and did not enable it in the store.
+
+\section{Discussion}
+A shopper may prefer seeing all the products together even when inspecting them takes longer. The mega menu combined the fewest logged clicks with the widest horizontal gaze spread and the largest preference count. The horizontal bar supported faster successful searches. These observations suggest a useful follow-up question about how much users value a broad overview relative to speed.
+
+The prediction exercise exposes a limitation of small repeated-measures studies. There were 222 attempts but only 74 distinct pre-search rating occasions and 19 people. One participant accounted for 12 of the 21 unsuccessful attempts. A model trained without that person has few examples of failure, while one trained with that person may learn patterns specific to a single shopper.
+
+All participants were young men and some had prior familiarity with the study through its development. Familiarity could shorten searches or influence preference. The fixed order of confusion before frustration also confounds those activities with practice and fatigue. Our intervals capture sampling variation within this cohort and do not address these sources of bias.
+
+We observed one layout per search. A low prediction error on that layout cannot tell us what would have happened if the system had chosen a different one. No participant experienced an automatic switch during a scored search. The model evaluation therefore estimates predictive accuracy rather than the effect of deploying a recommendation policy.
+
+The two outcomes deserve separate evaluation. A recommender that improves successful times by dropping difficult searches would offer a poor trade to a shopper. Any future test should first report the number of targets found, then show the distribution of times and abandoned attempts. A questionnaire after each layout would help distinguish an appealing design from an easy overall session.
+
+A prospective test should compare an unchanged layout, an optional task-based recommendation and an optional emotion-based recommendation. It should record acceptance, recovery time after a change and search outcomes for all assigned users. Keeping the catalogue entry point stable would let users decline a suggestion without losing their position.
+
+\section{Conclusion}
+In this study of six menus, participants were more successful with named targets than with clues. The fastest layout received no preference votes. Although shared emotion ratings modestly improved time prediction, allowing them to change menu rankings worsened both held-out errors. The evidence favors retaining user control and testing any proposed switch with a larger independent sample.
+
+\begin{thebibliography}{99}
+\bibitem{ref1} S. Leuthold et al., ``Vertical versus dynamic menus on the World Wide Web: Eye tracking study measuring the influence of menu design and task complexity on user performance and subjective preference,'' Comput. Human Behav., vol. 27, pp. 459--472, 2011.
+\bibitem{ref2} L. Findlater and J. McGrenere, ``A comparison of static, adaptive, and adaptable menus,'' in Proc. CHI, 2004, pp. 89--96.
+\bibitem{ref3} J. A. Russell, ``A circumplex model of affect,'' J. Pers. Soc. Psychol., vol. 39, no. 6, pp. 1161--1178, 1980.
+\bibitem{ref4} J. Brooke, ``SUS: A `quick and dirty' usability scale,'' in Usability Evaluation in Industry. Taylor \& Francis, 1996, pp. 207--212.
+\bibitem{ref5} S. G. Hart, ``NASA-Task Load Index (NASA-TLX): 20 years later,'' Proc. Hum. Factors Ergonom. Soc. Annu. Meeting, vol. 50, no. 9, pp. 904--908, 2006.
+\bibitem{ref6} A. Papoutsaki et al., ``WebGazer: Scalable webcam eye tracking using user interactions,'' in Proc. IJCAI, 2016, pp. 3839--3844.
+\bibitem{ref7} S. Saeb et al., ``The need to approximate the use-case in clinical machine learning,'' GigaScience, vol. 6, no. 5, pp. 1--9, 2017.
+\end{thebibliography}
+\end{document}
