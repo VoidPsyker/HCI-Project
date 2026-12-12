@@ -152,3 +152,17 @@ for menu in ["ABCDEF", *"ABCDEF"]:
         spreads = [np.std(points, axis=0) for points in by_trial.values() if len(points) > 1]
         print("spatial SD", len(spreads), np.median(spreads, axis=0).round(6))
 
+after = {block(r): r for r in read("checkins") if r["session_id"] in people
+         and json.loads(r["meta"])["phase"] == "post_trials"}
+for state in RATINGS:
+    pairs = [(float(r[state]), float(after[k][state])) for k, r in ratings.items()
+             if r["state_label"] == state and k in after]
+    print(state, len(pairs), np.mean(pairs, axis=0), np.mean([b-a for a,b in pairs]))
+
+for menu in "ABCDEF":
+    medians = []
+    for state in RATINGS:
+        times_s = [float(r["completion_time_ms"])/1000 for r in trials.values()
+                   if r["menu_id"] == menu and r["state_label"] == state and r["success"] == "1"]
+        medians.append(round(float(np.median(times_s)), 3) if times_s else None)
+    print("Successful median seconds", menu, medians)

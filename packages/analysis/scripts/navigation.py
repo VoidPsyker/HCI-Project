@@ -83,6 +83,89 @@ def neighbors(x, y, test):
     return np.asarray(predictions)
 
 
+def gaussian_kernel(x, y, test):
+    # One standardized task indicator, four ratings and a one-hot menu vector.
+    scale = x.std(0)
+    scale[scale == 0] = 1
+    diff = (test[:, None, :] - x) / scale
+    diff[:, :, 1] = np.sqrt(2) * (diff[:, :, 1] != 0)
+    distance2 = np.sum(diff**2, axis=2)
+    # Squared bandwidth is the number of original input variables.
+    weights = np.exp(-distance2 / (2 * x.shape[1]))
+    ok = y[:, 0] == 1
+    p = weights @ y[:, 0] / weights.sum(axis=1)
+    log_time = weights[:, ok] @ np.log(y[ok, 1]) / weights[:, ok].sum(axis=1)
+    return np.column_stack([p, np.exp(log_time)])
+
+
+def bagged_stumps(x, y, groups, test):
+    # Bootstrap entire participants, then minimize squared loss separately for
+    # completion and log time. Each split is learned only from training rows.
+    people, person = np.unique(groups, return_inverse=True)
+    rng = np.random.default_rng(20261212)
+    draws = rng.multinomial(len(people), np.full(len(people), 1/len(people)), size=64)
+    splits = [(col, cutoff) for col in range(x.shape[1]) for cutoff in
+              (np.unique(x[:, col]) if col == 1 else np.unique(x[:, col])[:-1])]
+    def indicators(data):
+        return np.array([data[:, j] == t if j == 1 else data[:, j] <= t
+                         for j, t in splits], float).T
+    train_left, test_left = indicators(x), indicators(test)
+    predictions = []
+    for j in (0, 1):
+        use = np.isfinite(y[:, j])
+        outcome = y[use, j] if j == 0 else np.log(y[use, j])
+        weights = draws[:, person[use]]
+        weights = weights[weights.sum(axis=1) > 0]
+        count = weights @ train_left[use]
+        total = weights.sum(axis=1, keepdims=True)
+        sums = (weights * outcome) @ train_left[use]
+        overall = (weights @ outcome)[:, None]
+        mean = overall / total
+        left = np.divide(sums, count, out=np.broadcast_to(mean, count.shape).copy(), where=count > 0)
+        right = np.divide(overall-sums, total-count, out=np.broadcast_to(mean, count.shape).copy(),
+                          where=total > count)
+        best = (count * (total-count) * (left-right)**2).argmax(axis=1)
+        idx = np.arange(len(best)), best
+        pred = np.where(test_left[:, best], left[idx], right[idx]).mean(axis=1)
+        predictions.append(pred if j == 0 else np.exp(pred))
+    return np.column_stack(predictions)
+
+
+def evaluate(x, y, groups, folds):
+    ok = y[:, 0] == 1
+    metrics = {}
+    masks = [np.isin(groups, held) for held in folds]
+    if not np.all(np.sum(masks, axis=0) == 1):
+        raise ValueError("Each person must be tested once per partition")
+    for spec in ["constant", *SPECS, "neighbors", "gaussian_kernel", "bagged_stumps"]:
+        pred = np.empty_like(y)
+        concordance = pairs = 0
+        for test in masks:
+            if spec == "constant":
+                pred[test] = [y[~test, 0].mean(), np.median(y[~test & ok, 1])]
+            elif spec == "neighbors":
+                pred[test] = neighbors(x[~test], y[~test], x[test])
+            elif spec == "gaussian_kernel":
+                pred[test] = gaussian_kernel(x[~test], y[~test], x[test])
+            elif spec == "bagged_stumps":
+                pred[test] = bagged_stumps(x[~test], y[~test], groups[~test], x[test])
+            else:
+                pred[test] = predict(fit(x[~test], y[~test], spec), x[test])
+            # Compare scores from the same fitted model only.
+            delta = pred[test & ok, 0, None] - pred[test & ~ok, 0]
+            concordance += np.sum(delta > 0) + 0.5 * np.sum(delta == 0)
+            pairs += delta.size
+        error = pred[ok, 1] - y[ok, 1]
+        likelihood = np.where(ok, pred[:, 0], 1 - pred[:, 0])
+        metrics[spec] = dict(brier=float(np.mean((pred[:, 0] - y[:, 0]) ** 2)),
+                             log_loss=float(-np.log(np.maximum(likelihood, np.finfo(float).eps)).mean()),
+                             auroc=float(concordance / pairs) if pairs else None,
+                             mae_seconds=float(np.mean(abs(error))),
+                             rmse_seconds=float(np.sqrt(np.mean(error**2))))
+    return metrics
+
+
+
 def train(source, output):
     with source.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
@@ -98,21 +181,23 @@ def train(source, output):
             and np.isin(y[:, 0], [0, 1]).all()
             and np.isfinite(y[ok, 1]).all() and (y[ok, 1] > 0).all()):
         raise ValueError("Invalid training data")
-    metrics = {}
-    for spec in ["constant", *SPECS, "neighbors"]:
-        pred = np.empty_like(y)
-        for person in np.unique(groups):
-            test = groups == person
-            if spec == "constant":
-                pred[test] = [y[~test, 0].mean(), np.median(y[~test & ok, 1])]
-            elif spec == "neighbors":
-                pred[test] = neighbors(x[~test], y[~test], x[test])
-            else:
-                pred[test] = predict(fit(x[~test], y[~test], spec), x[test])
-        metrics[spec] = dict(brier=float(np.mean((pred[:, 0] - y[:, 0]) ** 2)),
-                             mae_seconds=float(np.mean(abs(pred[ok, 1] - y[ok, 1]))))
-    result = dict(people=len(set(groups)), searches=len(x), successes=int(ok.sum()),
-                  leave_one_person_out=metrics, model=fit(x, y, "interaction"))
+    people = np.unique(groups)
+    if len(people) < 5:
+        raise ValueError("Grouped five-fold evaluation needs at least five participants")
+    metrics = evaluate(x, y, groups, people[:, None])
+    rng = np.random.default_rng(20261212)
+    repeats = [evaluate(x, y, groups, np.array_split(rng.permutation(people), 5))
+               for _ in range(20)]
+    def summarize(statistic):
+        return {spec: {key: float(statistic([r[spec][key] for r in repeats]))
+                       if all(r[spec][key] is not None for r in repeats) else None
+                       for key in scores} for spec, scores in metrics.items()}
+    repeated = dict(seed=20261212, repetitions=len(repeats), folds=5,
+                    mean=summarize(np.mean), sd=summarize(lambda a: np.std(a, ddof=1)))
+    result = dict(people=len(people), searches=len(x), successes=int(ok.sum()),
+                  leave_one_person_out=metrics, repeated_group_five_fold=repeated,
+                  model=fit(x, y, "interaction"))
+
     output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
@@ -134,5 +219,3 @@ if __name__ == "__main__":
         for j in sorted(range(6), key=lambda j: (-estimates[j, 0], estimates[j, 1])):
             print(f"{MENUS[j]}  success={estimates[j, 0]:.3f}  "
                   f"successful geometric mean={estimates[j, 1]:.2f}s")
-
-
